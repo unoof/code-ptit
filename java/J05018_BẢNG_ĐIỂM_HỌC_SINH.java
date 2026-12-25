@@ -1,71 +1,114 @@
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Scanner;
 
-
 class Student {
-    private String id, hoten, type;
-    private float[] diemcacmon;
-    private double average;
-    private static int stt = 1;
+    int id;
+    String name;
+    float[] point;
+    float realPoint;
+    String ans;
 
-    public Student() {}
-
-    public Student(String hoten, float[] diemcacmon) {
-        this.id = String.format("HS%02d", stt++);
-        this.hoten = hoten;
-        this.diemcacmon = diemcacmon;
-        setAverage(diemcacmon);
-        setType();
+    public Student(int id, String name) {
+        this.id = id;
+        this.name = name;
     }
 
-    public double getAverage() {
-        return average;
+    public void setPoint(float[] point) {
+        this.point = point;
+        getPoint();
+        getAns();
     }
-    public void setAverage(float[] diemcacmon) {
-        float sum = (diemcacmon[0] + diemcacmon[1]) * 2;
-        for (int i = 2; i < diemcacmon.length; i++) {
-            sum += diemcacmon[i];
+
+    private void getPoint() {
+        float total = (point[0] + point[1])*2;
+
+        for (int i = 2; i < point.length; i++) {
+            total += point[i];
         }
-        sum /= 12;
-        average = Math.round((sum+0.01) * 10.0) / 10.0;
+        this.realPoint = (float) Math.round(((total/12)+0.01)*10)/10;
     }
 
-    public void setType() {
-        if (average >= 9) this.type = "XUAT SAC";
-        else if (average >= 8) this.type = "GIOI";
-        else if (average >= 7) this.type = "KHA";
-        else if (average >= 5) this.type = "TB";
-        else this.type = "YEU";
+    private void getAns() {
+        if (realPoint >= 9) {
+            this.ans = "XUAT SAC";
+        }
+        else if (realPoint >= 8) {
+            this.ans = "GIOI";
+        }
+        else if (realPoint >= 7) {
+            this.ans = "KHA";
+        }
+        else if (realPoint >= 5) {
+            this.ans = "TB";
+        }
+        else {
+            this.ans = "YEU";
+        }
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public float getRealPoint() {
+        return realPoint;
+    }
+
+    public static void order(List<Student> students) {
+        Collections.sort(students, new Comparator<Student>() {
+            @Override
+            public int compare(Student stu1, Student stu2) {
+                float p1 = stu1.getRealPoint();
+                float p2 = stu2.getRealPoint();
+
+                if (p1 == p2) {
+                    int id1 = stu1.getId();
+                    int id2 = stu2.getId();
+
+                    return Integer.compare(id1, id2);
+                }
+                return Float.compare(p2, p1);
+            }
+        });
     }
 
     @Override
     public String toString() {
-        return String.format("%s %s %.1f %s", id, hoten, average, type);
+        return String.format("HS%02d %s %.1f %s", id, name, realPoint, ans);
     }
 }
 
 public class J05018_BẢNG_ĐIỂM_HỌC_SINH {
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        int t = sc.nextInt();
-        ArrayList<Student> studentList = new ArrayList<>();
+    public static void func(Scanner scan) {
+        int n = scan.nextInt();
+        
+        List<Student> students = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            scan.nextLine();
+            Student student = new Student(i+1, scan.nextLine());
 
-        while (t-- > 0) {
-            sc.nextLine();
-            String hoten = sc.nextLine();
-            float[] diemcacmon = new float[10];
-            for (int i = 0; i < 10; i++) {
-                diemcacmon[i] = sc.nextFloat();
+            float[] temp = new float[10];
+            for (int j = 0; j < 10; j++) {
+                temp[j] = scan.nextFloat();
             }
-            studentList.add(new Student(hoten, diemcacmon));
+            student.setPoint(temp);
+            students.add(student);
         }
+        Student.order(students);
 
-        studentList.sort((s1, s2) -> Double.compare(s2.getAverage(), s1.getAverage()));
-
-        for (Student e : studentList) {
-            System.out.println(e);
+        for (Student student : students) {
+            System.out.println(student);
         }
+    }
+    
+    public static void main(String[] args) {
+        Scanner scan = new Scanner(System.in);
 
-        sc.close();
+        func(scan);
+
+        scan.close();
     }
 }
